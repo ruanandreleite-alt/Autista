@@ -2,12 +2,14 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Passarinho - Desvie dos Obstáculos</title>
 
     <style>
         * {
             box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         body {
@@ -19,6 +21,7 @@
             align-items: center;
             min-height: 100vh;
             overflow: hidden;
+            touch-action: manipulation;
         }
 
         #game {
@@ -41,6 +44,7 @@
             background: #ffd21f;
             border-radius: 50% 45% 45% 50%;
             z-index: 5;
+            transition: transform 0.1s ease;
         }
 
         #bird::before {
@@ -104,19 +108,20 @@
 
         .pipe-cap {
             position: absolute;
-            width: 75px;
+            width: 73px;
             height: 25px;
             background: #42cc4b;
             border: 4px solid #228b2a;
             z-index: 4;
+            left: -8px;
         }
 
         .pipe-cap.top {
-            margin-left: -9px;
+            bottom: -25px;
         }
 
         .pipe-cap.bottom {
-            margin-left: -9px;
+            top: -25px;
         }
 
         #score {
@@ -171,11 +176,16 @@
             background: #ffd21f;
             color: #222;
             cursor: pointer;
+            box-shadow: 0 4px #d6a100;
         }
 
         button:hover {
             background: #ffea65;
             transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.98);
         }
 
         #ground {
@@ -206,14 +216,14 @@
     <div id="startScreen">
         <h1>🐦 Passarinho</h1>
         <p>Desvie dos obstáculos!</p>
-        <p>Pressione ESPAÇO ou clique para voar</p>
-        <button onclick="startGame()">JOGAR</button>
+        <p>Pressione ESPAÇO ou toque na tela</p>
+        <button onclick="startGame(event)">JOGAR</button>
     </div>
 
     <div id="gameOver">
         <h1>💥 Game Over!</h1>
         <p id="finalScore">Pontuação: 0</p>
-        <button onclick="restartGame()">JOGAR NOVAMENTE</button>
+        <button onclick="restartGame(event)">JOGAR NOVAMENTE</button>
     </div>
 
 </div>
@@ -238,7 +248,9 @@
     let pipeTimer;
     let animation;
 
-    function startGame() {
+    function startGame(event) {
+        if (event) event.stopPropagation();
+
         startScreen.style.display = "none";
         gameOverScreen.style.display = "none";
 
@@ -249,18 +261,22 @@
 
         scoreText.textContent = score;
 
-        pipes.forEach(pipe => pipe.remove());
+        pipes.forEach(pipe => {
+            pipe.top.remove();
+            pipe.bottom.remove();
+        });
         pipes = [];
 
         clearInterval(pipeTimer);
+        cancelAnimationFrame(animation);
 
         pipeTimer = setInterval(createPipe, 1500);
 
         animation = requestAnimationFrame(gameLoop);
     }
 
-    function restartGame() {
-        startGame();
+    function restartGame(event) {
+        startGame(event);
     }
 
     function fly() {
@@ -274,33 +290,28 @@
 
             if (!gameRunning && startScreen.style.display !== "none") {
                 startGame();
-            } else {
+            } else if (gameRunning) {
                 fly();
             }
         }
     });
 
-    game.addEventListener("click", function(event) {
+    game.addEventListener("pointerdown", function(event) {
         if (event.target.tagName === "BUTTON") return;
 
-        if (!gameRunning) {
-            startGame();
-        } else {
+        if (gameRunning) {
             fly();
         }
     });
 
     function createPipe() {
-
         if (!gameRunning) return;
 
         const gap = 155;
         const minHeight = 70;
         const maxHeight = 360;
 
-        const topHeight =
-            Math.floor(Math.random() * (maxHeight - minHeight)) + minHeight;
-
+        const topHeight = Math.floor(Math.random() * (maxHeight - minHeight)) + minHeight;
         const bottomHeight = 600 - topHeight - gap;
 
         const topPipe = document.createElement("div");
@@ -310,7 +321,6 @@
 
         const topCap = document.createElement("div");
         topCap.className = "pipe-cap top";
-        topCap.style.bottom = "-25px";
         topPipe.appendChild(topCap);
 
         const bottomPipe = document.createElement("div");
@@ -320,7 +330,6 @@
 
         const bottomCap = document.createElement("div");
         bottomCap.className = "pipe-cap bottom";
-        bottomCap.style.top = "-25px";
         bottomPipe.appendChild(bottomCap);
 
         game.appendChild(topPipe);
@@ -335,7 +344,6 @@
     }
 
     function gameLoop() {
-
         if (!gameRunning) return;
 
         velocity += gravity;
@@ -343,13 +351,17 @@
 
         bird.style.top = birdY + "px";
 
-        if (birdY < 0 || birdY > 565) {
+        // Inclinação do passarinho com base na velocidade
+        const rotation = Math.min(Math.max(velocity * 4, -25), 70);
+        bird.style.transform = `rotate(${rotation}deg)`;
+
+        // Colisão com teto ou chão (altura do chão = 35px, altura do jogo = 600px, passarinho = 32px)
+        if (birdY < 0 || birdY > 533) {
             endGame();
             return;
         }
 
         pipes.forEach((pipe, index) => {
-
             pipe.x -= 3;
 
             pipe.top.style.left = pipe.x + "px";
@@ -376,7 +388,6 @@
     }
 
     function checkCollision(pipe) {
-
         const birdLeft = 80;
         const birdRight = birdLeft + 42;
         const birdTop = birdY;
@@ -386,12 +397,8 @@
         const pipeRight = pipe.x + 65;
 
         if (birdRight > pipeLeft && birdLeft < pipeRight) {
-
-            const topHeight =
-                parseInt(pipe.top.style.height);
-
-            const bottomTop =
-                600 - parseInt(pipe.bottom.style.height);
+            const topHeight = parseInt(pipe.top.style.height);
+            const bottomTop = 600 - parseInt(pipe.bottom.style.height);
 
             if (birdTop < topHeight || birdBottom > bottomTop) {
                 return true;
@@ -402,15 +409,12 @@
     }
 
     function endGame() {
-
         gameRunning = false;
 
         clearInterval(pipeTimer);
         cancelAnimationFrame(animation);
 
-        finalScore.textContent =
-            "Pontuação: " + score;
-
+        finalScore.textContent = "Pontuação: " + score;
         gameOverScreen.style.display = "flex";
     }
 </script>
