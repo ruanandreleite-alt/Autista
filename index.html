@@ -35,6 +35,7 @@
             box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
         }
 
+        /* Base do Personagem */
         #bird {
             position: absolute;
             width: 42px;
@@ -42,11 +43,12 @@
             left: 80px;
             top: 250px;
             background: var(--bird-bg, #ffd21f);
-            border-radius: 50% 45% 45% 50%;
+            border-radius: var(--bird-radius, 50% 45% 45% 50%);
             z-index: 5;
             transition: transform 0.1s ease;
         }
 
+        /* Olhos */
         #bird::before {
             content: "";
             position: absolute;
@@ -69,6 +71,7 @@
             top: 7px;
         }
 
+        /* Asas */
         .wing {
             position: absolute;
             width: 20px;
@@ -78,8 +81,10 @@
             top: 16px;
             border-radius: 50%;
             transform: rotate(-20deg);
+            clip-path: var(--wing-clip, none);
         }
 
+        /* Bico */
         .beak {
             position: absolute;
             right: -12px;
@@ -87,9 +92,103 @@
             width: 15px;
             height: 10px;
             background: var(--beak-bg, #ff6b00);
-            clip-path: polygon(0 0, 100% 50%, 0 100%);
+            clip-path: var(--beak-clip, polygon(0 0, 100% 50%, 0 100%));
         }
 
+        /* Acessórios Exclusivos dos Personagens */
+        .extra-element {
+            display: none;
+            position: absolute;
+        }
+
+        /* Dragão: Chifres e Espinhos */
+        #bird.skin-dragon .extra-element.dragon-horns {
+            display: block;
+            top: -8px;
+            left: 8px;
+            width: 18px;
+            height: 12px;
+            background: #d4a373;
+            clip-path: polygon(0 100%, 30% 0, 60% 80%, 100% 0, 80% 100%);
+        }
+
+        #bird.skin-dragon .extra-element.dragon-spikes {
+            display: block;
+            top: -4px;
+            left: 2px;
+            width: 20px;
+            height: 8px;
+            background: #d4a373;
+            clip-path: polygon(0 100%, 25% 0, 50% 100%, 75% 0, 100% 100%);
+        }
+
+        /* Pica-pau: Topete Vermelho */
+        #bird.skin-red .extra-element.woodpecker-crest {
+            display: block;
+            top: -10px;
+            left: 10px;
+            width: 16px;
+            height: 14px;
+            background: #ff0000;
+            clip-path: polygon(0 100%, 50% 0, 100% 80%);
+        }
+
+        /* Noturno: Orelhas de Morcego */
+        #bird.skin-purple .extra-element.bat-ears {
+            display: block;
+            top: -9px;
+            left: 6px;
+            width: 18px;
+            height: 12px;
+            background: #5a189a;
+            clip-path: polygon(0 100%, 25% 0, 50% 80%, 80% 0, 100% 100%);
+        }
+
+        /* Azulão: Pena de Arara */
+        #bird.skin-blue .extra-element.macaw-feather {
+            display: block;
+            top: -7px;
+            left: 12px;
+            width: 12px;
+            height: 10px;
+            background: #00b4d8;
+            clip-path: polygon(0 100%, 100% 0, 40% 100%);
+        }
+
+        /* Efeitos de Partícula (Fogo e Eco) */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .particle.fire {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: fadeFire 0.4s linear forwards;
+        }
+
+        @keyframes fadeFire {
+            0% { transform: scale(1); opacity: 1; background: #ffbe0b; }
+            50% { background: #ff006e; }
+            100% { transform: scale(0.2) translate(-20px, 10px); opacity: 0; background: #3a86ff; }
+        }
+
+        .particle.echo {
+            width: 12px;
+            height: 12px;
+            border: 2px solid #e0aaff;
+            border-radius: 50%;
+            animation: fadeEcho 0.4s linear forwards;
+        }
+
+        @keyframes fadeEcho {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(2.5) translate(-15px, 0); opacity: 0; }
+        }
+
+        /* Canos */
         .pipe {
             position: absolute;
             width: 65px;
@@ -98,13 +197,8 @@
             z-index: 3;
         }
 
-        .pipe.top {
-            top: 0;
-        }
-
-        .pipe.bottom {
-            bottom: 0;
-        }
+        .pipe.top { top: 0; }
+        .pipe.bottom { bottom: 0; }
 
         .pipe-cap {
             position: absolute;
@@ -116,13 +210,8 @@
             left: -8px;
         }
 
-        .pipe-cap.top {
-            bottom: -25px;
-        }
-
-        .pipe-cap.bottom {
-            top: -25px;
-        }
+        .pipe-cap.top { bottom: -25px; }
+        .pipe-cap.bottom { top: -25px; }
 
         #score {
             position: absolute;
@@ -137,8 +226,7 @@
             z-index: 10;
         }
 
-        #startScreen,
-        #gameOver {
+        #startScreen, #gameOver {
             position: absolute;
             inset: 0;
             background: rgba(0, 0, 0, 0.6);
@@ -152,9 +240,7 @@
             padding: 20px;
         }
 
-        #gameOver {
-            display: none;
-        }
+        #gameOver { display: none; }
 
         h1 {
             font-size: 34px;
@@ -162,12 +248,8 @@
             text-shadow: 3px 3px #333;
         }
 
-        p {
-            font-size: 14px;
-            margin: 4px 0;
-        }
+        p { font-size: 14px; margin: 4px 0; }
 
-        /* Seletor de Personagens */
         .character-select {
             margin: 10px 0;
             width: 100%;
@@ -199,9 +281,7 @@
             width: 70px;
         }
 
-        .bird-card:hover {
-            background: rgba(255, 255, 255, 0.35);
-        }
+        .bird-card:hover { background: rgba(255, 255, 255, 0.35); }
 
         .bird-card.active {
             border-color: #ffd21f;
@@ -263,7 +343,6 @@
             font-weight: bold;
         }
 
-        /* Área de Códigos */
         .code-section {
             margin: 10px 0;
             background: rgba(0, 0, 0, 0.3);
@@ -321,9 +400,7 @@
             transform: scale(1.05);
         }
 
-        button:active {
-            transform: scale(0.98);
-        }
+        button:active { transform: scale(0.98); }
 
         #ground {
             position: absolute;
@@ -343,7 +420,12 @@
 
     <div id="score">0</div>
 
-    <div id="bird">
+    <div id="bird" class="skin-yellow">
+        <div class="extra-element dragon-horns"></div>
+        <div class="extra-element dragon-spikes"></div>
+        <div class="extra-element woodpecker-crest"></div>
+        <div class="extra-element bat-ears"></div>
+        <div class="extra-element macaw-feather"></div>
         <div class="wing"></div>
         <div class="beak"></div>
     </div>
@@ -353,7 +435,6 @@
     <div id="startScreen">
         <h1>🐦 Passarinho</h1>
 
-        <!-- Seção de Escolha de Ave -->
         <div class="character-select">
             <h3>Escolha sua Ave:</h3>
             <div class="bird-options" id="birdOptions">
@@ -366,24 +447,24 @@
                 </div>
 
                 <div class="bird-card" onclick="selectBird('blue', this)">
-                    <div class="bird-preview" style="background: #2a9df4;">
+                    <div class="bird-preview" style="background: #2a9df4; border-radius: 60% 40% 40% 60%;">
                         <div class="preview-wing" style="background: #11698e;"></div>
-                        <div class="preview-beak" style="background: #ff9100;"></div>
+                        <div class="preview-beak" style="background: #ff9100; clip-path: polygon(0 0, 100% 70%, 0 100%);"></div>
                     </div>
-                    <span>Azulão</span>
+                    <span>Arara</span>
                 </div>
 
                 <div class="bird-card" onclick="selectBird('red', this)">
-                    <div class="bird-preview" style="background: #ff3344;">
-                        <div class="preview-wing" style="background: #a10011;"></div>
-                        <div class="preview-beak" style="background: #ffd21f;"></div>
+                    <div class="bird-preview" style="background: #e63946;">
+                        <div class="preview-wing" style="background: #1d3557;"></div>
+                        <div class="preview-beak" style="background: #f1faee; clip-path: polygon(0 20%, 100% 50%, 0 80%);"></div>
                     </div>
                     <span>Pica-pau</span>
                 </div>
 
                 <div class="bird-card" onclick="selectBird('purple', this)">
-                    <div class="bird-preview" style="background: #9d4edd;">
-                        <div class="preview-wing" style="background: #5a189a;"></div>
+                    <div class="bird-preview" style="background: #3c096c;">
+                        <div class="preview-wing" style="background: #5a189a; clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);"></div>
                         <div class="preview-beak" style="background: #ff7518;"></div>
                     </div>
                     <span>Noturno</span>
@@ -391,7 +472,6 @@
             </div>
         </div>
 
-        <!-- Área de Código Secreto -->
         <div class="code-section">
             <p><strong>Insira um Código Secreto:</strong></p>
             <div class="code-input-group">
@@ -422,24 +502,61 @@
     const birdOptions = document.getElementById("birdOptions");
     const codeMessage = document.getElementById("codeMessage");
 
-    // Configurações das Aves
+    // Configurações de Formato e Estilo Único de Cada Personagem
     const birdSkins = {
-        yellow: { bg: "#ffd21f", wing: "#f0a900", beak: "#ff6b00" },
-        blue:   { bg: "#2a9df4", wing: "#11698e", beak: "#ff9100" },
-        red:    { bg: "#ff3344", wing: "#a10011", beak: "#ffd21f" },
-        purple: { bg: "#9d4edd", wing: "#5a189a", beak: "#ff7518" },
-        dragon: { bg: "#2b9348", wing: "#007f5f", beak: "#e76f51" } // Skin secreta
+        yellow: { 
+            bg: "#ffd21f", wing: "#f0a900", beak: "#ff6b00", 
+            radius: "50% 45% 45% 50%", 
+            wingClip: "none", 
+            beakClip: "polygon(0 0, 100% 50%, 0 100%)",
+            effect: null 
+        },
+        blue: { 
+            bg: "#2a9df4", wing: "#11698e", beak: "#ff9100", 
+            radius: "60% 40% 40% 60%", // Formato longo de Arara
+            wingClip: "polygon(0 0, 100% 30%, 70% 100%, 0 100%)", 
+            beakClip: "polygon(0 0, 100% 70%, 0 100%)", // Bico curvado
+            effect: null 
+        },
+        red: { 
+            bg: "#e63946", wing: "#1d3557", beak: "#f1faee", 
+            radius: "45% 55% 55% 45%", 
+            wingClip: "none", 
+            beakClip: "polygon(0 30%, 100% 50%, 0 70%)", // Bico longo e fino
+            effect: null 
+        },
+        purple: { 
+            bg: "#3c096c", wing: "#5a189a", beak: "#ff7518", 
+            radius: "50% 50% 40% 40%", 
+            wingClip: "polygon(0 0, 100% 10%, 70% 60%, 100% 100%, 0 80%)", // Asa de morcego
+            beakClip: "polygon(0 20%, 80% 50%, 0 80%)",
+            effect: "echo" 
+        },
+        dragon: { 
+            bg: "#2d6a4f", wing: "#1b4332", beak: "#d4a373", 
+            radius: "50% 45% 45% 50%", 
+            wingClip: "polygon(0 0, 100% 20%, 70% 60%, 100% 100%, 0 80%)", 
+            beakClip: "polygon(0 0, 100% 50%, 0 100%)",
+            effect: "fire" 
+        }
     };
 
     let unlockedSkins = ["yellow", "blue", "red", "purple"];
-    let currentSkin = birdSkins.yellow;
+    let currentSkinKey = "yellow";
 
     function selectBird(skinKey, element) {
-        currentSkin = birdSkins[skinKey];
+        currentSkinKey = skinKey;
+        const skin = birdSkins[skinKey];
         
-        bird.style.setProperty('--bird-bg', currentSkin.bg);
-        bird.style.setProperty('--wing-bg', currentSkin.wing);
-        bird.style.setProperty('--beak-bg', currentSkin.beak);
+        bird.style.setProperty('--bird-bg', skin.bg);
+        bird.style.setProperty('--wing-bg', skin.wing);
+        bird.style.setProperty('--beak-bg', skin.beak);
+        bird.style.setProperty('--bird-radius', skin.radius);
+        bird.style.setProperty('--wing-clip', skin.wingClip);
+        bird.style.setProperty('--beak-clip', skin.beakClip);
+
+        // Aplica a classe da skin para mostrar acessórios no CSS
+        bird.className = "skin-" + skinKey;
 
         document.querySelectorAll('.bird-card').forEach(card => card.classList.remove('active'));
         if (element) element.classList.add('active');
@@ -453,13 +570,12 @@
             if (!unlockedSkins.includes("dragon")) {
                 unlockedSkins.push("dragon");
                 
-                // Cria o card do Dragão no menu
                 const dragonCard = document.createElement("div");
                 dragonCard.className = "bird-card";
                 dragonCard.onclick = function() { selectBird('dragon', this); };
                 dragonCard.innerHTML = `
                     <div class="bird-preview" style="background: ${birdSkins.dragon.bg};">
-                        <div class="preview-wing" style="background: ${birdSkins.dragon.wing};"></div>
+                        <div class="preview-wing" style="background: ${birdSkins.dragon.wing}; clip-path: ${birdSkins.dragon.wingClip};"></div>
                         <div class="preview-beak" style="background: ${birdSkins.dragon.beak};"></div>
                     </div>
                     <span>Dragão 🐉</span>
@@ -469,7 +585,7 @@
                 selectBird('dragon', dragonCard);
 
                 codeMessage.style.color = "#42cc4b";
-                codeMessage.textContent = "🐲 Skin 'Dragão' Desbloqueada!";
+                codeMessage.textContent = "🐲 Dragão Desbloqueado!";
             } else {
                 codeMessage.style.color = "#ffd21f";
                 codeMessage.textContent = "Código já ativado!";
@@ -493,6 +609,21 @@
     let gameRunning = false;
     let pipeTimer;
     let animation;
+
+    function createParticle() {
+        const effectType = birdSkins[currentSkinKey].effect;
+        if (!gameRunning || !effectType) return;
+
+        const particle = document.createElement("div");
+        particle.className = `particle ${effectType}`;
+        
+        particle.style.left = (80 + (effectType === 'fire' ? 35 : -5)) + "px";
+        particle.style.top = (birdY + 12) + "px";
+
+        game.appendChild(particle);
+
+        setTimeout(() => particle.remove(), 400);
+    }
 
     function startGame(event) {
         if (event) event.stopPropagation();
@@ -528,11 +659,11 @@
     function fly() {
         if (!gameRunning) return;
         velocity = jump;
+        createParticle();
     }
 
     document.addEventListener("keydown", function(event) {
         if (event.code === "Space") {
-            // Previne pulo se estiver digitando no campo de código
             if (document.activeElement.id === "codeInput") return;
 
             event.preventDefault();
