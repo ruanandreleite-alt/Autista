@@ -24,6 +24,7 @@
             touch-action: manipulation;
         }
 
+        /* Container do Jogo */
         #game {
             position: relative;
             width: 400px;
@@ -33,6 +34,24 @@
             border: 4px solid white;
             border-radius: 12px;
             box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            transition: background 0.8s ease;
+        }
+
+        /* Temas dos Cenários */
+        #game.theme-day {
+            background: linear-gradient(#55cfff, #b8f0ff);
+        }
+        #game.theme-night {
+            background: linear-gradient(#0b1d3a, #1a365d);
+        }
+        #game.theme-forest {
+            background: linear-gradient(#2d6a4f, #74c69d);
+        }
+        #game.theme-desert {
+            background: linear-gradient(#e76f51, #f4a261);
+        }
+        #game.theme-castle {
+            background: linear-gradient(#2b2d42, #8d99ae);
         }
 
         /* Base do Personagem */
@@ -95,13 +114,12 @@
             clip-path: var(--beak-clip, polygon(0 0, 100% 50%, 0 100%));
         }
 
-        /* Acessórios Exclusivos dos Personagens */
+        /* Acessórios Exclusivos */
         .extra-element {
             display: none;
             position: absolute;
         }
 
-        /* Dragão: Chifres e Espinhos */
         #bird.skin-dragon .extra-element.dragon-horns {
             display: block;
             top: -8px;
@@ -122,7 +140,6 @@
             clip-path: polygon(0 100%, 25% 0, 50% 100%, 75% 0, 100% 100%);
         }
 
-        /* Pica-pau: Topete Vermelho */
         #bird.skin-red .extra-element.woodpecker-crest {
             display: block;
             top: -10px;
@@ -133,7 +150,6 @@
             clip-path: polygon(0 100%, 50% 0, 100% 80%);
         }
 
-        /* Noturno: Orelhas de Morcego */
         #bird.skin-purple .extra-element.bat-ears {
             display: block;
             top: -9px;
@@ -144,7 +160,6 @@
             clip-path: polygon(0 100%, 25% 0, 50% 80%, 80% 0, 100% 100%);
         }
 
-        /* Azulão: Pena de Arara */
         #bird.skin-blue .extra-element.macaw-feather {
             display: block;
             top: -7px;
@@ -155,7 +170,7 @@
             clip-path: polygon(0 100%, 100% 0, 40% 100%);
         }
 
-        /* Efeitos de Partícula (Fogo e Eco) */
+        /* Partículas */
         .particle {
             position: absolute;
             pointer-events: none;
@@ -188,13 +203,14 @@
             100% { transform: scale(2.5) translate(-15px, 0); opacity: 0; }
         }
 
-        /* Canos */
+        /* Canos / Obstáculos */
         .pipe {
             position: absolute;
             width: 65px;
-            background: #35b83d;
-            border: 4px solid #228b2a;
+            background: var(--pipe-bg, #35b83d);
+            border: 4px solid var(--pipe-border, #228b2a);
             z-index: 3;
+            transition: background 0.8s ease, border-color 0.8s ease;
         }
 
         .pipe.top { top: 0; }
@@ -204,14 +220,37 @@
             position: absolute;
             width: 73px;
             height: 25px;
-            background: #42cc4b;
-            border: 4px solid #228b2a;
+            background: var(--pipe-cap-bg, #42cc4b);
+            border: 4px solid var(--pipe-border, #228b2a);
             z-index: 4;
             left: -8px;
+            transition: background 0.8s ease, border-color 0.8s ease;
         }
 
         .pipe-cap.top { bottom: -25px; }
         .pipe-cap.bottom { top: -25px; }
+
+        /* Estilos de Obstáculos por Fase */
+        #game.theme-day, #game.theme-night {
+            --pipe-bg: #35b83d;
+            --pipe-border: #228b2a;
+            --pipe-cap-bg: #42cc4b;
+        }
+        #game.theme-forest {
+            --pipe-bg: #52b788;
+            --pipe-border: #1b4332;
+            --pipe-cap-bg: #74c69d;
+        }
+        #game.theme-desert {
+            --pipe-bg: #e9c46a;
+            --pipe-border: #f4a261;
+            --pipe-cap-bg: #f4a261;
+        }
+        #game.theme-castle {
+            --pipe-bg: #4a4e69;
+            --pipe-border: #22223b;
+            --pipe-cap-bg: #9a8c98;
+        }
 
         #score {
             position: absolute;
@@ -226,10 +265,53 @@
             z-index: 10;
         }
 
-        #startScreen, #gameOver {
+        #stageName {
+            position: absolute;
+            top: 75px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #ffd21f;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px #000;
+            z-index: 10;
+        }
+
+        /* Chão Dinâmico */
+        #ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 35px;
+            background: var(--ground-bg, #d6b23f);
+            border-top: 5px solid var(--ground-top, #75bd38);
+            z-index: 8;
+            transition: background 0.8s ease, border-color 0.8s ease;
+        }
+
+        #game.theme-day #ground, #game.theme-night #ground {
+            --ground-bg: #d6b23f;
+            --ground-top: #75bd38;
+        }
+        #game.theme-forest #ground {
+            --ground-bg: #2d6a4f;
+            --ground-top: #1b4332;
+        }
+        #game.theme-desert #ground {
+            --ground-bg: #e76f51;
+            --ground-top: #2a9d8f;
+        }
+        #game.theme-castle #ground {
+            --ground-bg: #22223b;
+            --ground-top: #4a4e69;
+        }
+
+        /* Telas (Menu / Game Over / Vitória) */
+        #startScreen, #gameOver, #winScreen {
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.6);
+            background: rgba(0, 0, 0, 0.65);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -240,7 +322,18 @@
             padding: 20px;
         }
 
-        #gameOver { display: none; }
+        #gameOver, #winScreen { display: none; }
+
+        #winScreen h1 {
+            color: #ffd21f;
+            font-size: 38px;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
 
         h1 {
             font-size: 34px;
@@ -382,7 +475,7 @@
             font-weight: bold;
         }
 
-        .game-over-buttons {
+        .menu-buttons {
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -424,24 +517,15 @@
             color: #ddd;
             margin-top: 4px;
         }
-
-        #ground {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            height: 35px;
-            background: #d6b23f;
-            border-top: 5px solid #75bd38;
-            z-index: 8;
-        }
     </style>
 </head>
 
 <body>
 
-<div id="game">
+<div id="game" class="theme-day">
 
     <div id="score">0</div>
+    <div id="stageName">Dia ☀️</div>
 
     <div id="bird" class="skin-yellow">
         <div class="extra-element dragon-horns"></div>
@@ -512,7 +596,18 @@
         <h1>💥 Game Over!</h1>
         <p id="finalScore">Pontuação: 0</p>
         
-        <div class="game-over-buttons">
+        <div class="menu-buttons">
+            <button onclick="restartGame(event)">JOGAR NOVAMENTE</button>
+            <p class="hint-text">(Pressione Espaço para reiniciar)</p>
+            <button class="btn-secondary" onclick="goToMenu(event)">MENU PRINCIPAL</button>
+        </div>
+    </div>
+
+    <div id="winScreen">
+        <h1>🏆 VOCÊ VENCEU!</h1>
+        <p>Você atingiu 100 pontos e completou todas as fases!</p>
+        
+        <div class="menu-buttons">
             <button onclick="restartGame(event)">JOGAR NOVAMENTE</button>
             <p class="hint-text">(Pressione Espaço para reiniciar)</p>
             <button class="btn-secondary" onclick="goToMenu(event)">MENU PRINCIPAL</button>
@@ -525,8 +620,10 @@
     const game = document.getElementById("game");
     const bird = document.getElementById("bird");
     const scoreText = document.getElementById("score");
+    const stageNameText = document.getElementById("stageName");
     const startScreen = document.getElementById("startScreen");
     const gameOverScreen = document.getElementById("gameOver");
+    const winScreen = document.getElementById("winScreen");
     const finalScore = document.getElementById("finalScore");
     const birdOptions = document.getElementById("birdOptions");
     const codeMessage = document.getElementById("codeMessage");
@@ -571,6 +668,7 @@
 
     let unlockedSkins = ["yellow", "blue", "red", "purple"];
     let currentSkinKey = "yellow";
+    let currentTheme = "theme-day";
 
     function selectBird(skinKey, element) {
         currentSkinKey = skinKey;
@@ -635,6 +733,7 @@
     let score = 0;
     let gameRunning = false;
     let isGameOver = false;
+    let isWin = false;
     let pipeTimer;
     let animation;
 
@@ -653,19 +752,52 @@
         setTimeout(() => particle.remove(), 400);
     }
 
+    function updateTheme() {
+        let theme = "theme-day";
+        let stageName = "Dia ☀️";
+
+        if (score >= 75) {
+            theme = "theme-castle";
+            stageName = "Castelo 🏰";
+        } else if (score >= 60) {
+            theme = "theme-night";
+            stageName = "Noite 🌙";
+        } else if (score >= 45) {
+            theme = "theme-desert";
+            stageName = "Deserto 🏜️";
+        } else if (score >= 30) {
+            theme = "theme-forest";
+            stageName = "Floresta 🌲";
+        } else if (score >= 15) {
+            theme = "theme-night";
+            stageName = "Noite 🌙";
+        }
+
+        if (currentTheme !== theme) {
+            game.classList.remove("theme-day", "theme-night", "theme-forest", "theme-desert", "theme-castle");
+            game.classList.add(theme);
+            currentTheme = theme;
+        }
+
+        stageNameText.textContent = stageName;
+    }
+
     function startGame(event) {
         if (event) event.stopPropagation();
 
         startScreen.style.display = "none";
         gameOverScreen.style.display = "none";
+        winScreen.style.display = "none";
 
         gameRunning = true;
         isGameOver = false;
+        isWin = false;
         birdY = 250;
         velocity = 0;
         score = 0;
 
         scoreText.textContent = score;
+        updateTheme();
 
         pipes.forEach(pipe => {
             pipe.top.remove();
@@ -689,14 +821,20 @@
         if (event) event.stopPropagation();
         
         gameOverScreen.style.display = "none";
+        winScreen.style.display = "none";
         startScreen.style.display = "flex";
         isGameOver = false;
+        isWin = false;
         
         pipes.forEach(pipe => {
             pipe.top.remove();
             pipe.bottom.remove();
         });
         pipes = [];
+
+        // Reset do tema ao voltar pro menu
+        score = 0;
+        updateTheme();
     }
 
     function fly() {
@@ -705,22 +843,17 @@
         createParticle();
     }
 
-    // Controle do Espaço para Voar / Iniciar / Reiniciar
     document.addEventListener("keydown", function(event) {
         if (event.code === "Space") {
-            // Ignora o espaço se estiver digitando no campo de código
             if (document.activeElement.id === "codeInput") return;
 
             event.preventDefault();
 
-            if (isGameOver) {
-                // Se morreu, barra de espaço inicia uma nova partida direto
+            if (isGameOver || isWin) {
                 startGame();
             } else if (!gameRunning && startScreen.style.display !== "none") {
-                // Se está no menu inicial, inicia o jogo
                 startGame();
             } else if (gameRunning) {
-                // Se o jogo está rodando, faz o passarinho voar
                 fly();
             }
         }
@@ -799,6 +932,13 @@
                 pipe.passed = true;
                 score++;
                 scoreText.textContent = score;
+
+                updateTheme();
+
+                // Checa condição de vitória (100 pontos)
+                if (score >= 100) {
+                    winGame();
+                }
             }
 
             if (checkCollision(pipe)) {
@@ -812,7 +952,9 @@
             }
         });
 
-        animation = requestAnimationFrame(gameLoop);
+        if (gameRunning) {
+            animation = requestAnimationFrame(gameLoop);
+        }
     }
 
     function checkCollision(pipe) {
@@ -845,6 +987,16 @@
 
         finalScore.textContent = "Pontuação: " + score;
         gameOverScreen.style.display = "flex";
+    }
+
+    function winGame() {
+        gameRunning = false;
+        isWin = true;
+
+        clearInterval(pipeTimer);
+        cancelAnimationFrame(animation);
+
+        winScreen.style.display = "flex";
     }
 </script>
 
