@@ -278,6 +278,28 @@
             z-index: 10;
         }
 
+        /* Botão do Troféu na tela de jogo */
+        #trophyBtn {
+            display: none;
+            position: absolute;
+            top: 20px;
+            right: 15px;
+            z-index: 15;
+            padding: 8px 12px;
+            font-size: 13px;
+            background: linear-gradient(#ffe066, #f7b731);
+            color: #333;
+            border: 2px solid #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+            font-weight: bold;
+        }
+
+        #trophyBtn:hover {
+            transform: scale(1.08);
+        }
+
         /* Chão Dinâmico */
         #ground {
             position: absolute;
@@ -527,6 +549,9 @@
     <div id="score">0</div>
     <div id="stageName">Dia ☀️</div>
 
+    <!-- Botão Troféu (Ativado via Código) -->
+    <button id="trophyBtn" onclick="useTrophySkip(event)">🏆 Ir p/ Fase 95</button>
+
     <div id="bird" class="skin-yellow">
         <div class="extra-element dragon-horns"></div>
         <div class="extra-element dragon-spikes"></div>
@@ -627,6 +652,7 @@
     const finalScore = document.getElementById("finalScore");
     const birdOptions = document.getElementById("birdOptions");
     const codeMessage = document.getElementById("codeMessage");
+    const trophyBtn = document.getElementById("trophyBtn");
 
     const birdSkins = {
         yellow: { 
@@ -669,6 +695,7 @@
     let unlockedSkins = ["yellow", "blue", "red", "purple"];
     let currentSkinKey = "yellow";
     let currentTheme = "theme-day";
+    let hasTrophyUnlocked = false;
 
     function selectBird(skinKey, element) {
         currentSkinKey = skinKey;
@@ -715,12 +742,25 @@
                 codeMessage.style.color = "#ffd21f";
                 codeMessage.textContent = "Código já ativado!";
             }
+        } else if (code === "PINTO") {
+            hasTrophyUnlocked = true;
+            codeMessage.style.color = "#ffd21f";
+            codeMessage.textContent = "🏆 Troféu Ativado! Use quando quiser no jogo!";
         } else {
             codeMessage.style.color = "#ff4d4d";
             codeMessage.textContent = "Código Inválido!";
         }
 
         input.value = "";
+    }
+
+    function useTrophySkip(event) {
+        if (event) event.stopPropagation();
+        if (!gameRunning) return;
+
+        score = 95;
+        scoreText.textContent = score;
+        updateTheme();
     }
 
     let birdY = 250;
@@ -789,6 +829,10 @@
         gameOverScreen.style.display = "none";
         winScreen.style.display = "none";
 
+        if (hasTrophyUnlocked) {
+            trophyBtn.style.display = "block";
+        }
+
         gameRunning = true;
         isGameOver = false;
         isWin = false;
@@ -823,6 +867,8 @@
         gameOverScreen.style.display = "none";
         winScreen.style.display = "none";
         startScreen.style.display = "flex";
+        trophyBtn.style.display = "none";
+
         isGameOver = false;
         isWin = false;
         
@@ -832,7 +878,6 @@
         });
         pipes = [];
 
-        // Reset do tema ao voltar pro menu
         score = 0;
         updateTheme();
     }
@@ -860,7 +905,7 @@
     });
 
     game.addEventListener("pointerdown", function(event) {
-        if (event.target.tagName === "BUTTON" || event.target.closest('.character-select') || event.target.closest('.code-section')) return;
+        if (event.target.tagName === "BUTTON" || event.target.closest('.character-select') || event.target.closest('.code-section') || event.target.id === "trophyBtn") return;
 
         if (gameRunning) {
             fly();
@@ -935,7 +980,6 @@
 
                 updateTheme();
 
-                // Checa condição de vitória (100 pontos)
                 if (score >= 100) {
                     winGame();
                 }
@@ -981,6 +1025,7 @@
     function endGame() {
         gameRunning = false;
         isGameOver = true;
+        trophyBtn.style.display = "none";
 
         clearInterval(pipeTimer);
         cancelAnimationFrame(animation);
@@ -992,6 +1037,7 @@
     function winGame() {
         gameRunning = false;
         isWin = true;
+        trophyBtn.style.display = "none";
 
         clearInterval(pipeTimer);
         cancelAnimationFrame(animation);
