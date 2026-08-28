@@ -41,7 +41,7 @@
             height: 32px;
             left: 80px;
             top: 250px;
-            background: #ffd21f;
+            background: var(--bird-bg, #ffd21f);
             border-radius: 50% 45% 45% 50%;
             z-index: 5;
             transition: transform 0.1s ease;
@@ -73,7 +73,7 @@
             position: absolute;
             width: 20px;
             height: 13px;
-            background: #f0a900;
+            background: var(--wing-bg, #f0a900);
             left: 5px;
             top: 16px;
             border-radius: 50%;
@@ -86,7 +86,7 @@
             top: 12px;
             width: 15px;
             height: 10px;
-            background: #ff6b00;
+            background: var(--beak-bg, #ff6b00);
             clip-path: polygon(0 0, 100% 50%, 0 100%);
         }
 
@@ -141,7 +141,7 @@
         #gameOver {
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.45);
+            background: rgba(0, 0, 0, 0.6);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -149,6 +149,7 @@
             color: white;
             z-index: 20;
             text-align: center;
+            padding: 20px;
         }
 
         #gameOver {
@@ -156,20 +157,156 @@
         }
 
         h1 {
-            font-size: 38px;
-            margin: 10px;
+            font-size: 34px;
+            margin: 0 0 10px 0;
             text-shadow: 3px 3px #333;
         }
 
         p {
-            font-size: 18px;
-            margin: 8px;
+            font-size: 14px;
+            margin: 4px 0;
+        }
+
+        /* Seletor de Personagens */
+        .character-select {
+            margin: 10px 0;
+            width: 100%;
+        }
+
+        .character-select h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        .bird-options {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .bird-card {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 6px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.2s;
+            width: 70px;
+        }
+
+        .bird-card:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .bird-card.active {
+            border-color: #ffd21f;
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        .bird-preview {
+            position: relative;
+            width: 32px;
+            height: 24px;
+            border-radius: 50% 45% 45% 50%;
+            margin-bottom: 4px;
+        }
+
+        .bird-preview::before {
+            content: "";
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            background: white;
+            border-radius: 50%;
+            right: 4px;
+            top: 4px;
+        }
+
+        .bird-preview::after {
+            content: "";
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #111;
+            border-radius: 50%;
+            right: 5px;
+            top: 5px;
+        }
+
+        .bird-preview .preview-wing {
+            position: absolute;
+            width: 14px;
+            height: 9px;
+            left: 3px;
+            top: 12px;
+            border-radius: 50%;
+            transform: rotate(-20deg);
+        }
+
+        .bird-preview .preview-beak {
+            position: absolute;
+            right: -8px;
+            top: 8px;
+            width: 10px;
+            height: 7px;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+
+        .bird-card span {
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        /* Área de Códigos */
+        .code-section {
+            margin: 10px 0;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+            width: 90%;
+        }
+
+        .code-input-group {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .code-input-group input {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 2px solid #fff;
+            font-size: 14px;
+            width: 130px;
+            text-transform: uppercase;
+            text-align: center;
+            font-weight: bold;
+            outline: none;
+        }
+
+        .code-input-group button {
+            margin-top: 0;
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+
+        #codeMessage {
+            font-size: 12px;
+            margin-top: 5px;
+            min-height: 15px;
+            font-weight: bold;
         }
 
         button {
-            margin-top: 20px;
-            padding: 14px 30px;
-            font-size: 20px;
+            margin-top: 10px;
+            padding: 12px 28px;
+            font-size: 18px;
             font-weight: bold;
             border: none;
             border-radius: 10px;
@@ -215,8 +352,55 @@
 
     <div id="startScreen">
         <h1>🐦 Passarinho</h1>
-        <p>Desvie dos obstáculos!</p>
-        <p>Pressione ESPAÇO ou toque na tela</p>
+
+        <!-- Seção de Escolha de Ave -->
+        <div class="character-select">
+            <h3>Escolha sua Ave:</h3>
+            <div class="bird-options" id="birdOptions">
+                <div class="bird-card active" onclick="selectBird('yellow', this)">
+                    <div class="bird-preview" style="background: #ffd21f;">
+                        <div class="preview-wing" style="background: #f0a900;"></div>
+                        <div class="preview-beak" style="background: #ff6b00;"></div>
+                    </div>
+                    <span>Amarelinho</span>
+                </div>
+
+                <div class="bird-card" onclick="selectBird('blue', this)">
+                    <div class="bird-preview" style="background: #2a9df4;">
+                        <div class="preview-wing" style="background: #11698e;"></div>
+                        <div class="preview-beak" style="background: #ff9100;"></div>
+                    </div>
+                    <span>Azulão</span>
+                </div>
+
+                <div class="bird-card" onclick="selectBird('red', this)">
+                    <div class="bird-preview" style="background: #ff3344;">
+                        <div class="preview-wing" style="background: #a10011;"></div>
+                        <div class="preview-beak" style="background: #ffd21f;"></div>
+                    </div>
+                    <span>Pica-pau</span>
+                </div>
+
+                <div class="bird-card" onclick="selectBird('purple', this)">
+                    <div class="bird-preview" style="background: #9d4edd;">
+                        <div class="preview-wing" style="background: #5a189a;"></div>
+                        <div class="preview-beak" style="background: #ff7518;"></div>
+                    </div>
+                    <span>Noturno</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área de Código Secreto -->
+        <div class="code-section">
+            <p><strong>Insira um Código Secreto:</strong></p>
+            <div class="code-input-group">
+                <input type="text" id="codeInput" placeholder="CÓDIGO" maxlength="10">
+                <button onclick="applyCode()">ATIVAR</button>
+            </div>
+            <div id="codeMessage"></div>
+        </div>
+
         <button onclick="startGame(event)">JOGAR</button>
     </div>
 
@@ -235,6 +419,68 @@
     const startScreen = document.getElementById("startScreen");
     const gameOverScreen = document.getElementById("gameOver");
     const finalScore = document.getElementById("finalScore");
+    const birdOptions = document.getElementById("birdOptions");
+    const codeMessage = document.getElementById("codeMessage");
+
+    // Configurações das Aves
+    const birdSkins = {
+        yellow: { bg: "#ffd21f", wing: "#f0a900", beak: "#ff6b00" },
+        blue:   { bg: "#2a9df4", wing: "#11698e", beak: "#ff9100" },
+        red:    { bg: "#ff3344", wing: "#a10011", beak: "#ffd21f" },
+        purple: { bg: "#9d4edd", wing: "#5a189a", beak: "#ff7518" },
+        dragon: { bg: "#2b9348", wing: "#007f5f", beak: "#e76f51" } // Skin secreta
+    };
+
+    let unlockedSkins = ["yellow", "blue", "red", "purple"];
+    let currentSkin = birdSkins.yellow;
+
+    function selectBird(skinKey, element) {
+        currentSkin = birdSkins[skinKey];
+        
+        bird.style.setProperty('--bird-bg', currentSkin.bg);
+        bird.style.setProperty('--wing-bg', currentSkin.wing);
+        bird.style.setProperty('--beak-bg', currentSkin.beak);
+
+        document.querySelectorAll('.bird-card').forEach(card => card.classList.remove('active'));
+        if (element) element.classList.add('active');
+    }
+
+    function applyCode() {
+        const input = document.getElementById("codeInput");
+        const code = input.value.trim().toUpperCase();
+
+        if (code === "PCD") {
+            if (!unlockedSkins.includes("dragon")) {
+                unlockedSkins.push("dragon");
+                
+                // Cria o card do Dragão no menu
+                const dragonCard = document.createElement("div");
+                dragonCard.className = "bird-card";
+                dragonCard.onclick = function() { selectBird('dragon', this); };
+                dragonCard.innerHTML = `
+                    <div class="bird-preview" style="background: ${birdSkins.dragon.bg};">
+                        <div class="preview-wing" style="background: ${birdSkins.dragon.wing};"></div>
+                        <div class="preview-beak" style="background: ${birdSkins.dragon.beak};"></div>
+                    </div>
+                    <span>Dragão 🐉</span>
+                `;
+                
+                birdOptions.appendChild(dragonCard);
+                selectBird('dragon', dragonCard);
+
+                codeMessage.style.color = "#42cc4b";
+                codeMessage.textContent = "🐲 Skin 'Dragão' Desbloqueada!";
+            } else {
+                codeMessage.style.color = "#ffd21f";
+                codeMessage.textContent = "Código já ativado!";
+            }
+        } else {
+            codeMessage.style.color = "#ff4d4d";
+            codeMessage.textContent = "Código Inválido!";
+        }
+
+        input.value = "";
+    }
 
     let birdY = 250;
     let velocity = 0;
@@ -286,6 +532,9 @@
 
     document.addEventListener("keydown", function(event) {
         if (event.code === "Space") {
+            // Previne pulo se estiver digitando no campo de código
+            if (document.activeElement.id === "codeInput") return;
+
             event.preventDefault();
 
             if (!gameRunning && startScreen.style.display !== "none") {
@@ -297,7 +546,7 @@
     });
 
     game.addEventListener("pointerdown", function(event) {
-        if (event.target.tagName === "BUTTON") return;
+        if (event.target.tagName === "BUTTON" || event.target.closest('.character-select') || event.target.closest('.code-section')) return;
 
         if (gameRunning) {
             fly();
@@ -351,11 +600,9 @@
 
         bird.style.top = birdY + "px";
 
-        // Inclinação do passarinho com base na velocidade
         const rotation = Math.min(Math.max(velocity * 4, -25), 70);
         bird.style.transform = `rotate(${rotation}deg)`;
 
-        // Colisão com teto ou chão (altura do chão = 35px, altura do jogo = 600px, passarinho = 32px)
         if (birdY < 0 || birdY > 533) {
             endGame();
             return;
