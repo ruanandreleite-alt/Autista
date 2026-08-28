@@ -382,8 +382,14 @@
             font-weight: bold;
         }
 
+        .game-over-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
         button {
-            margin-top: 10px;
             padding: 12px 28px;
             font-size: 18px;
             font-weight: bold;
@@ -395,12 +401,29 @@
             box-shadow: 0 4px #d6a100;
         }
 
+        button.btn-secondary {
+            background: #4a5568;
+            color: white;
+            box-shadow: 0 4px #2d3748;
+            font-size: 14px;
+            padding: 10px 20px;
+        }
+
         button:hover {
-            background: #ffea65;
             transform: scale(1.05);
         }
 
+        button.btn-secondary:hover {
+            background: #718096;
+        }
+
         button:active { transform: scale(0.98); }
+
+        .hint-text {
+            font-size: 12px;
+            color: #ddd;
+            margin-top: 4px;
+        }
 
         #ground {
             position: absolute;
@@ -482,12 +505,18 @@
         </div>
 
         <button onclick="startGame(event)">JOGAR</button>
+        <p class="hint-text">Pressione Espaço para iniciar</p>
     </div>
 
     <div id="gameOver">
         <h1>💥 Game Over!</h1>
         <p id="finalScore">Pontuação: 0</p>
-        <button onclick="restartGame(event)">JOGAR NOVAMENTE</button>
+        
+        <div class="game-over-buttons">
+            <button onclick="restartGame(event)">JOGAR NOVAMENTE</button>
+            <p class="hint-text">(Pressione Espaço para reiniciar)</p>
+            <button class="btn-secondary" onclick="goToMenu(event)">MENU PRINCIPAL</button>
+        </div>
     </div>
 
 </div>
@@ -502,7 +531,6 @@
     const birdOptions = document.getElementById("birdOptions");
     const codeMessage = document.getElementById("codeMessage");
 
-    // Configurações de Formato e Estilo Único de Cada Personagem
     const birdSkins = {
         yellow: { 
             bg: "#ffd21f", wing: "#f0a900", beak: "#ff6b00", 
@@ -513,22 +541,22 @@
         },
         blue: { 
             bg: "#2a9df4", wing: "#11698e", beak: "#ff9100", 
-            radius: "60% 40% 40% 60%", // Formato longo de Arara
+            radius: "60% 40% 40% 60%", 
             wingClip: "polygon(0 0, 100% 30%, 70% 100%, 0 100%)", 
-            beakClip: "polygon(0 0, 100% 70%, 0 100%)", // Bico curvado
+            beakClip: "polygon(0 0, 100% 70%, 0 100%)", 
             effect: null 
         },
         red: { 
             bg: "#e63946", wing: "#1d3557", beak: "#f1faee", 
             radius: "45% 55% 55% 45%", 
             wingClip: "none", 
-            beakClip: "polygon(0 30%, 100% 50%, 0 70%)", // Bico longo e fino
+            beakClip: "polygon(0 30%, 100% 50%, 0 70%)", 
             effect: null 
         },
         purple: { 
             bg: "#3c096c", wing: "#5a189a", beak: "#ff7518", 
             radius: "50% 50% 40% 40%", 
-            wingClip: "polygon(0 0, 100% 10%, 70% 60%, 100% 100%, 0 80%)", // Asa de morcego
+            wingClip: "polygon(0 0, 100% 10%, 70% 60%, 100% 100%, 0 80%)", 
             beakClip: "polygon(0 20%, 80% 50%, 0 80%)",
             effect: "echo" 
         },
@@ -555,7 +583,6 @@
         bird.style.setProperty('--wing-clip', skin.wingClip);
         bird.style.setProperty('--beak-clip', skin.beakClip);
 
-        // Aplica a classe da skin para mostrar acessórios no CSS
         bird.className = "skin-" + skinKey;
 
         document.querySelectorAll('.bird-card').forEach(card => card.classList.remove('active'));
@@ -607,6 +634,7 @@
     let pipes = [];
     let score = 0;
     let gameRunning = false;
+    let isGameOver = false;
     let pipeTimer;
     let animation;
 
@@ -632,6 +660,7 @@
         gameOverScreen.style.display = "none";
 
         gameRunning = true;
+        isGameOver = false;
         birdY = 250;
         velocity = 0;
         score = 0;
@@ -656,21 +685,42 @@
         startGame(event);
     }
 
+    function goToMenu(event) {
+        if (event) event.stopPropagation();
+        
+        gameOverScreen.style.display = "none";
+        startScreen.style.display = "flex";
+        isGameOver = false;
+        
+        pipes.forEach(pipe => {
+            pipe.top.remove();
+            pipe.bottom.remove();
+        });
+        pipes = [];
+    }
+
     function fly() {
         if (!gameRunning) return;
         velocity = jump;
         createParticle();
     }
 
+    // Controle do Espaço para Voar / Iniciar / Reiniciar
     document.addEventListener("keydown", function(event) {
         if (event.code === "Space") {
+            // Ignora o espaço se estiver digitando no campo de código
             if (document.activeElement.id === "codeInput") return;
 
             event.preventDefault();
 
-            if (!gameRunning && startScreen.style.display !== "none") {
+            if (isGameOver) {
+                // Se morreu, barra de espaço inicia uma nova partida direto
+                startGame();
+            } else if (!gameRunning && startScreen.style.display !== "none") {
+                // Se está no menu inicial, inicia o jogo
                 startGame();
             } else if (gameRunning) {
+                // Se o jogo está rodando, faz o passarinho voar
                 fly();
             }
         }
@@ -788,6 +838,7 @@
 
     function endGame() {
         gameRunning = false;
+        isGameOver = true;
 
         clearInterval(pipeTimer);
         cancelAnimationFrame(animation);
